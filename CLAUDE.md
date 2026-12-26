@@ -16,7 +16,8 @@
 | `src/pages/index.astro` | 唯一のページ。全テーマのペインと EyeGate を並べる |
 | `src/layouts/BaseLayout.astro` | 初期テーマの判定、meta・OGP・JSON-LD（Person と WebSite） |
 | `src/components/themes/` | minimal・glitch・particle・concrete・void の5テーマ |
-| `src/components/ThemeSwitcher.astro` | テーマの切り替え。許可するテーマは `ALLOWED` 配列で管理する |
+| `src/components/ThemeSwitcher.astro` | テーマの切り替え。許可するテーマは `ALLOWED` 配列で管理する。切り替えの UI は CSS で非表示にしている |
+| `src/components/SettingsMenu.astro` | 右上の `[ theme ]` のトグル。void の設定（配色、ロケット、粒子）を開閉する。入口では配色のボタンだけを出す |
 | `src/components/SchemeToggle.astro` | 入口と void のライトとダークの切り替え。`vivibio-scheme` に保存する |
 | `src/components/VoidFx.astro` | void の背景のロケットと粒子 |
 | `src/scripts/fx/` | ロケット（`rocket.ts`）と星と粒子（`particle-field.ts`）。glitch・particle・void から使う |
@@ -29,7 +30,7 @@
 
 - 初期テーマは URL のハッシュ（`#glitch` など）があればそのテーマ、なければ void。localStorage への保存は続けているが初期判定には使わない
 - 配色は `<html data-scheme>`（`light` か `dark`）。保存した値がなければ OS の設定に従う。ライトがあるのは入口と void だけ
-- `<html data-gate>`（`open` か `closed`）で入口の開閉を公開している。右上の配色のボタンと void の背景演出はこれを見る
+- `<html data-gate>`（`open` か `closed`）で入口の開閉を公開している。右上の設定と void の背景演出はこれを見る
 - void の名前の行と bio は英語と日本語の2枚のレイヤーで、カーソルの周りの円の中だけ日本語を見せる
 - EyeGate は毎回表示する。JS 無効時は noscript で非表示にし、`prefers-reduced-motion` では静止画にする
 - テーマを追加するときは、テーマのコンポーネント、`index.astro` のペイン、`ThemeSwitcher.astro` の `ALLOWED` とボタン、`BaseLayout.astro` の初期判定スクリプトの `allowed` 配列とペインの表示切り替えの CSS をそろえて変更する

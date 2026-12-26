@@ -1,36 +1,5 @@
 <button class="scheme-toggle" id="scheme-toggle" type="button" aria-label="switch color scheme">[ light ]</button>
 
-<style>
-  .scheme-toggle {
-    display: none;
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    z-index: 310;
-    padding: 4px 8px;
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 13px;
-    letter-spacing: 0.08em;
-    color: var(--vd-muted);
-    background: none;
-    border: none;
-    cursor: pointer;
-    transition: color 0.15s ease;
-  }
-  :global(:root[data-gate='open']) .scheme-toggle,
-  :global(:root[data-theme='void']) .scheme-toggle {
-    display: block;
-  }
-  .scheme-toggle:hover,
-  .scheme-toggle:focus-visible {
-    color: var(--void-accent);
-  }
-  .scheme-toggle:focus-visible {
-    outline: 1px solid var(--void-accent);
-    outline-offset: 2px;
-  }
-</style>
-
 <script>
   type Scheme = 'light' | 'dark';
   const KEY = 'vivibio-scheme';

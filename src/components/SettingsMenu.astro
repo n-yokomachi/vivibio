@@ -1,0 +1,167 @@
+---
+import SchemeToggle from './SchemeToggle.astro';
+---
+
+<div class="settings" id="settings" data-open="false">
+  <button class="settings-toggle" id="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel">[ theme ]</button>
+  <div class="settings-panel" id="settings-panel">
+    <div class="settings-row" style="--row: 0"><SchemeToggle /></div>
+    <div class="vd-fx">
+      <div class="settings-row" style="--row: 1">
+        <button class="vd-fx-btn" id="vd-fx-rocket" type="button" aria-pressed="false">[ rocket: off ]</button>
+      </div>
+      <div class="settings-row" style="--row: 2">
+        <button class="vd-fx-btn" id="vd-fx-particles" type="button" aria-pressed="false">[ particles: off ]</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* ページの一番上に置き、スクロールで一緒に流す（body が基準） */
+  .settings {
+    display: none;
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 310;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  :global(:root[data-gate='open']) .settings,
+  :global(:root[data-theme='void']) .settings {
+    display: block;
+  }
+  /* 閉じる動きを見せるため display は切り替えず、visibility で隠す。トグルの箱を広げないよう absolute にする */
+  .settings-panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: max-content;
+    padding-top: 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    visibility: hidden;
+  }
+  .settings[data-open='true'] .settings-panel {
+    visibility: visible;
+  }
+
+  /* 端末に1行ずつ打ち出すように、上の行から順に左から右へ見せる。閉じるときは下の行から順に消す（全体で 260ms） */
+  .settings-row {
+    display: flex;
+    visibility: hidden;
+    clip-path: inset(-4px 100% -4px -4px);
+  }
+  .settings[data-open='true'] .settings-row {
+    visibility: visible;
+    clip-path: inset(-4px);
+  }
+  .settings[data-animate] .settings-row {
+    transition:
+      clip-path 140ms steps(7),
+      visibility 140ms linear;
+    transition-delay: calc((2 - var(--row)) * 60ms);
+  }
+  .settings[data-animate][data-open='true'] .settings-row {
+    transition-delay: calc(var(--row) * 60ms);
+  }
+
+  /* 入口画面では配色のボタンだけを出す。入口は固定表示なので、後ろのページがスクロールしても残す */
+  :global(:root[data-gate='open']) .settings {
+    position: fixed;
+  }
+  :global(:root[data-gate='open']) .settings-panel {
+    position: static;
+    padding-top: 0;
+    visibility: visible;
+  }
+  :global(:root[data-gate='open']) .settings-row {
+    visibility: visible;
+    clip-path: none;
+  }
+  :global(:root[data-gate='open']) .settings-toggle,
+  :global(:root[data-gate='open']) .vd-fx {
+    display: none;
+  }
+
+  .settings :global(.scheme-toggle),
+  .settings-toggle,
+  .vd-fx-btn {
+    padding: 4px 8px;
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+  .settings :global(.scheme-toggle),
+  .settings-toggle {
+    color: var(--vd-muted);
+  }
+  .settings :global(.scheme-toggle:hover),
+  .settings :global(.scheme-toggle:focus-visible),
+  .settings-toggle:hover,
+  .settings-toggle:focus-visible,
+  .settings-toggle[aria-expanded='true'] {
+    color: var(--void-accent);
+  }
+  .settings :global(.scheme-toggle:focus-visible),
+  .settings-toggle:focus-visible {
+    outline: 1px solid var(--void-accent);
+    outline-offset: 2px;
+  }
+  .vd-fx {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .vd-fx-btn {
+    color: var(--vd-dim);
+  }
+  .vd-fx-btn:hover,
+  .vd-fx-btn:focus-visible,
+  .vd-fx-btn[aria-pressed='true'] {
+    color: var(--void-accent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vd-fx {
+      display: none;
+    }
+    .settings[data-animate] .settings-row {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const settings = document.getElementById('settings');
+  const toggle = document.getElementById('settings-toggle');
+  const panel = document.getElementById('settings-panel');
+
+  function setOpen(open: boolean, animate = true) {
+    // 幅 1100px 以下の void は、この高さだけ本文を押し下げる
+    if (open && panel) {
+      document.documentElement.style.setProperty('--settings-panel-height', `${panel.getBoundingClientRect().height}px`);
+    }
+    settings?.toggleAttribute('data-animate', animate);
+    if (settings) settings.dataset.open = String(open);
+    toggle?.setAttribute('aria-expanded', String(open));
+  }
+
+  toggle?.addEventListener('click', () => setOpen(settings?.dataset.open !== 'true'));
+
+  // iOS Safari は押せない要素のタップで click を document に届けないことがあるので pointerup で判定する
+  document.addEventListener('pointerup', (e) => {
+    if (!settings?.contains(e.target as Node)) setOpen(false);
+  });
+
+  // 入口画面を開閉したら、動きを付けずに閉じた状態に戻す
+  new MutationObserver(() => setOpen(false, false)).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-gate'],
+  });
+</script>

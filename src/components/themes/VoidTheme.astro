@@ -359,10 +359,17 @@ const ruleHeading = (name: string) => `-- ${name} `.padEnd(80, '-');
   .vd-ja .vd-name {
     margin: 0 0 12px;
   }
-  /* 右上のボタン（配色と背景演出）が本文の列に重なる幅では、本文をボタンの下から始める */
+  /* 右上の設定が本文の列に重なる幅では、本文を設定の下から始める */
   @media (max-width: 1100px) {
+    /* 閉じているときは [ theme ] の1行分だけ空け、開いたら設定の高さだけ本文を押し下げる。
+       行が現れる前に場所が空き、消えた後に詰まるよう、開くときは先に、閉じるときは後に大きく動かす */
     .void {
-      padding-top: 120px;
+      padding-top: 48px;
+      transition: padding-top 260ms cubic-bezier(0.32, 0, 0.67, 0);
+    }
+    :global(:root:has(.settings[data-open='true'])) .void {
+      padding-top: calc(48px + var(--settings-panel-height, 0px));
+      transition-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
     }
   }
   @media (max-width: 520px) {
@@ -377,6 +384,7 @@ const ruleHeading = (name: string) => `-- ${name} `.padEnd(80, '-');
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .void,
     .vd-lprompt,
     .vd-ltext {
       transition: none;

@@ -1,35 +1,6 @@
-<div class="vd-fx">
-  <button class="vd-fx-btn" id="vd-fx-rocket" type="button" aria-pressed="false">[ rocket: off ]</button>
-  <button class="vd-fx-btn" id="vd-fx-particles" type="button" aria-pressed="false">[ particles: off ]</button>
-</div>
 <canvas class="vd-fx-canvas" id="vd-fx-canvas" aria-hidden="true"></canvas>
 
 <style>
-  /* 右上の配色の切り替え [ light ] の下に縦に並べる */
-  .vd-fx {
-    position: fixed;
-    top: 44px;
-    right: 16px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-  }
-  .vd-fx-btn {
-    padding: 4px 8px;
-    font-family: inherit;
-    font-size: 13px;
-    letter-spacing: 0.08em;
-    color: var(--vd-dim);
-    background: none;
-    border: none;
-    cursor: pointer;
-    transition: color 0.15s ease;
-  }
-  .vd-fx-btn:hover,
-  .vd-fx-btn:focus-visible,
-  .vd-fx-btn[aria-pressed='true'] {
-    color: var(--void-accent);
-  }
   .vd-fx-canvas {
     position: fixed;
     inset: 0;
@@ -40,7 +11,6 @@
     opacity: 0.55;
   }
   @media (prefers-reduced-motion: reduce) {
-    .vd-fx,
     .vd-fx-canvas {
       display: none;
     }
