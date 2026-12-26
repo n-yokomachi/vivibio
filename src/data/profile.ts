@@ -32,6 +32,8 @@ export const PROFILE = {
 export const CREDENTIALS = [
   'AWS Community Builders : AI Engineering',
   '2026 Japan All AWS Certifications Engineers',
+  'Registered Scrum Master',
+  'Claude Certified Architect – Foundations',
 ] as const;
 
 export const LINKS: LinkItem[] = [
@@ -50,8 +52,9 @@ export const LINKS: LinkItem[] = [
   { id: 'figma',       label: 'Figma',           handle: '@yokomachi',          url: 'https://www.figma.com/@yokomachi',                                                                        category: 'design'  },
   { id: '16p',         label: '16Personalities', handle: 'profile',             url: 'https://www.16personalities.com/ja/%E3%83%97%E3%83%AD%E3%83%95%E3%82%A3%E3%83%BC%E3%83%AB/ffd619bb32c18', category: 'self'    },
   { id: 'duolingo',    label: 'Duolingo',        handle: 'yokomachi1',          url: 'https://www.duolingo.com/profile/yokomachi1',                                                             category: 'self'    },
-  { id: 'bukulog',     label: 'ブクログ',         handle: 'yokomachi1',          url: 'https://booklog.jp/users/yokomachi1',                                                                     category: 'self', swarmLabel: 'BOOKLOG' },
+  { id: 'bukulog',     label: 'Booklog',         handle: 'yokomachi1',          url: 'https://booklog.jp/users/yokomachi1',                                                                     category: 'self'    },
   { id: 'filmarks',    label: 'Filmarks',        handle: 'yokomachi',           url: 'https://filmarks.com/users/yokomachi',                                                                    category: 'self'    },
+  { id: 'pulse',       label: 'PULSE',           handle: 'yoko',                url: 'https://plsdb.com/share/profile/yoko/?img=0d8f20893673fb46',                                              category: 'self'    },
   { id: 'discord',     label: 'Discord',         handle: 'yokomachi',           url: 'https://discordapp.com/users/750727153871618069',                                                         category: 'social'  },
   { id: 'email',       label: 'Email',           handle: 'asterism.mihono',     url: 'mailto:asterism.mihono@gmail.com',                                                                        category: 'contact' },
 ];
@@ -60,21 +63,21 @@ export const OUTPUTS: OutputItem[] = [
   {
     id: 'output-article',
     badge: 'ARTICLE',
-    title: 'Jevを自作感情エンジンに組み込んでLLMと性能を比べてみた',
+    title: '音声入力で自動進行するプレゼンツールを作った（EvenG2連携も）',
     subtitle: 'Zenn',
-    url: 'https://zenn.dev/yokomachi/articles/202609_jev-affectus',
+    url: 'https://zenn.dev/yokomachi/articles/202612_podium',
   },
   {
     id: 'output-talk',
     badge: 'TALK',
-    title: 'Tokyo | Claude Code Meetup',
-    subtitle: 'Luma',
-    url: 'https://luma.com/claude-7fyk?tk=nAq1Qj',
+    title: 'JAWS-UG Presents - AI Builders Day 2026',
+    subtitle: 'connpass',
+    url: 'https://jawsug.connpass.com/event/401200/',
   },
   {
     id: 'output-repo',
     badge: 'REPO',
-    title: 'n-yokomachi/cadenza — A Claude Code plugin for phased technical-output creation',
+    title: 'cadenza — A Claude Code plugin for phased technical-output creation',
     subtitle: 'GitHub',
     url: 'https://github.com/n-yokomachi/cadenza',
   },

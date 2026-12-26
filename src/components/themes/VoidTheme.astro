@@ -33,7 +33,7 @@ const sortedLinks = LINKS.filter((l) => CATEGORY_ORDER.includes(l.category)).sor
       </div>
       <div class="vd-ring-layer" aria-hidden="true"><span class="vd-ring"></span></div>
     </div>
-    <p class="vd-creds">{CREDENTIALS[0]}<br />{CREDENTIALS[1]}</p>
+    <p class="vd-creds">{CREDENTIALS.map((c, i) => (i === 0 ? c : [<br />, c]))}</p>
   </header>
 
   <section aria-label="links">
