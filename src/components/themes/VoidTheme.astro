@@ -8,7 +8,7 @@ const bioLines = PROFILE.bio.split(/(?<=\.)\s+/);
 const bioJaLines = PROFILE.bioJa.split(/(?<=。)/);
 
 // contact（Email）は void には出さない
-const CATEGORY_ORDER = ['social', 'code', 'talks', 'writing', 'creds', 'design', 'self'];
+const CATEGORY_ORDER = ['social', 'code', 'talks', 'creds', 'writing', 'design', 'self'];
 const sortedLinks = LINKS.filter((l) => CATEGORY_ORDER.includes(l.category)).sort(
   (a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category)
 );

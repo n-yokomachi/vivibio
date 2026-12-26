@@ -56,6 +56,7 @@ export const LINKS: LinkItem[] = [
   { id: 'filmarks',    label: 'Filmarks',        handle: 'yokomachi',           url: 'https://filmarks.com/users/yokomachi',                                                                    category: 'self'    },
   { id: 'pulse',       label: 'PULSE',           handle: 'yoko',                url: 'https://plsdb.com/share/profile/yoko/?img=0d8f20893673fb46',                                              category: 'self'    },
   { id: 'discord',     label: 'Discord',         handle: 'yokomachi',           url: 'https://discordapp.com/users/750727153871618069',                                                         category: 'social'  },
+  { id: 'youtube',     label: 'YouTube',         handle: '@nao_cityside',       url: 'https://youtube.com/playlist?list=PLbm3aH6XnbnwD2pFWyeQhpjP0m0WnefdP&si=Xa4QzA3a-63XxikE',                category: 'social'  },
   { id: 'email',       label: 'Email',           handle: 'asterism.mihono',     url: 'mailto:asterism.mihono@gmail.com',                                                                        category: 'contact' },
 ];
 
