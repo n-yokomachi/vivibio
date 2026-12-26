@@ -46,9 +46,12 @@ const ruleHeading = (name: string) => `-- ${name} `.padEnd(80, '-');
       {
         sortedLinks.map((l) => (
           <li>
-            <a class="vd-row vd-lrow" href={l.url} target="_blank" rel="noopener noreferrer">
-              <span class="vd-label" data-swarm={l.swarmLabel ?? l.label}>{l.label}</span>
-              <span class="vd-cat">{l.category}</span>
+            {/* ホバー中に文字を崩しても本来の名前が読まれるよう、読み上げは aria-label だけにする */}
+            <a class="vd-row vd-lrow" href={l.url} target="_blank" rel="noopener noreferrer" aria-label={`${l.label} ${l.category}`}>
+              <span class="vd-label" aria-hidden="true" data-swarm={l.swarmLabel ?? l.label}>
+                <span class="vd-lprompt">&gt;</span><span class="vd-ltext">{l.label}</span>
+              </span>
+              <span class="vd-cat" aria-hidden="true">{l.category}</span>
             </a>
           </li>
         ))
@@ -85,6 +88,35 @@ const ruleHeading = (name: string) => `-- ${name} `.padEnd(80, '-');
 <script>
   document.getElementById('vd-back')?.addEventListener('click', () => {
     (window as any).vivibioShowGate?.();
+  });
+
+  // リンクにカーソルを乗せたときとキーボードでフォーカスしたとき、名前を記号に崩して左から順に戻す
+  const GLYPHS = '!<>-_/\\[]{}=+*^?#%01';
+  const SCRAMBLE_FRAMES = 10;
+  const SCRAMBLE_INTERVAL = 28;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('.vd-lrow').forEach((row) => {
+    const el = row.querySelector<HTMLElement>('.vd-ltext');
+    if (!el) return;
+    const text = el.textContent ?? '';
+    let timer = 0;
+    const scramble = () => {
+      if (reducedMotion.matches) return;
+      clearInterval(timer);
+      let frame = 0;
+      timer = window.setInterval(() => {
+        frame++;
+        const fixed = Math.floor((frame / SCRAMBLE_FRAMES) * text.length);
+        let out = text.slice(0, fixed);
+        while (out.length < text.length) out += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        el.textContent = out;
+        if (frame >= SCRAMBLE_FRAMES) clearInterval(timer);
+      }, SCRAMBLE_INTERVAL);
+    };
+    row.addEventListener('mouseenter', scramble);
+    row.addEventListener('focus', () => {
+      if (row.matches(':focus-visible')) scramble();
+    });
   });
 
   const bilingual = document.getElementById('vd-bilingual');
@@ -177,7 +209,8 @@ const ruleHeading = (name: string) => `-- ${name} `.padEnd(80, '-');
     margin: 0;
     padding: 0;
   }
-  /* リンクは2列にし、左の列を上から下まで並べてから右の列に続ける */
+  /* リンクは2列にし、左の列を上から下まで並べてから右の列に続ける。
+     列の間は、右の列の名前の左に出る > が左の列に重ならない幅にする */
   .vd-links {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -208,15 +241,54 @@ const ruleHeading = (name: string) => `-- ${name} `.padEnd(80, '-');
   .vd-lrow {
     grid-template-columns: var(--name-width) auto;
     width: fit-content;
+    transition: none;
   }
-  .vd-row:hover,
-  .vd-row:focus-visible,
+  /* フォーカスは名前の反転で示す。既定の枠は > と名前で2つに分かれて見える */
+  .vd-lrow:focus-visible {
+    outline: none;
+  }
+  .vd-orow:hover,
+  .vd-orow:focus-visible,
   .vd-row:hover .vd-cat,
   .vd-row:focus-visible .vd-cat {
     color: var(--void-accent);
   }
+  /* リンクの名前は、左に > を出し、背景を右から塗って反転する。どちらも名前の位置を動かさない */
   .vd-label {
+    position: relative;
     white-space: nowrap;
+  }
+  .vd-lprompt {
+    position: absolute;
+    top: 0;
+    right: 100%;
+    margin-right: 1ch;
+    color: var(--void-accent);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(6px);
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease;
+  }
+  .vd-ltext {
+    display: inline-block;
+    margin: 0 -0.4ch;
+    padding: 0 0.4ch;
+    background: linear-gradient(var(--void-accent), var(--void-accent)) no-repeat right center / 0 78%;
+    transition:
+      color 0.2s ease,
+      background-size 0.2s ease;
+  }
+  .vd-lrow:hover .vd-lprompt,
+  .vd-lrow:focus-visible .vd-lprompt {
+    opacity: 1;
+    transform: none;
+  }
+  .vd-lrow:hover .vd-ltext,
+  .vd-lrow:focus-visible .vd-ltext {
+    color: var(--vd-bg);
+    background-size: 100% 78%;
   }
   .vd-status {
     margin-top: 48px;
@@ -302,6 +374,12 @@ const ruleHeading = (name: string) => `-- ${name} `.padEnd(80, '-');
     }
     .vd-lrow .vd-cat {
       display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vd-lprompt,
+    .vd-ltext {
+      transition: none;
     }
   }
 </style>
