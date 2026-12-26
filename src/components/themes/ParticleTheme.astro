@@ -44,7 +44,7 @@ const linkCount = String(LINKS.length).padStart(2, '0');
           <a
             href={l.url}
             class="pa-link"
-            title={`${l.label} · ${l.handle}`}
+            title={l.label}
             target={l.url.startsWith('mailto:') ? undefined : '_blank'}
             rel={l.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
           >
