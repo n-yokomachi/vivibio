@@ -905,13 +905,9 @@ const gridCoord = (i: number) => {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 1px;
-    background: var(--rule);
+    background: var(--paper);
     border: 1.5px solid var(--rule);
     position: relative;
-  }
-  .cc-plan-grid::after {
-    content: '';
-    background: var(--paper);
   }
   @media (max-width: 720px) {
     .cc-plan-grid {
@@ -922,6 +918,8 @@ const gridCoord = (i: number) => {
   .cc-room {
     position: relative;
     background: var(--paper);
+    /* マスの間の線。下地の色で線を描くと、最後の行の空いたマスまで線の色になる */
+    box-shadow: 0 0 0 1px var(--rule);
     padding: 22px 18px 20px;
     min-height: 152px;
     display: flex;
