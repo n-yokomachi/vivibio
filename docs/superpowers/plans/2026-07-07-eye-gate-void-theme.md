@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 元動画から実測抽出した目のアスキーアート入口画面（毎回表示・波アニメーション完全再生・瞳がカーソル追従・enter で入場）と第5テーマ「void」を追加し、ThemeTutorial を廃止、SEO 用 JSON-LD を導入する。
+**Goal:** 目のアスキーアート入口画面（毎回表示・波アニメーション完全再生・瞳がカーソル追従・enter で入場）と第5テーマ「void」を追加し、ThemeTutorial を廃止、SEO 用 JSON-LD を導入する。
 
-**Architecture:** 入口はテーマ機構から独立した全画面固定オーバーレイ（`EyeGate.astro`）。目は canvas にブレイル文字格子（文字14×30px・ドット3×3px）でデバイスピクセル等倍描画し、`public/eye-gate-data.json`（動画実測データ）をステップ時刻駆動で再生する。新テーマ void は既存のテーマペイン機構（`data-theme` 切替）の5つ目として追加。既存のハッシュ切替・localStorage 保存は温存し、初期テーマ判定のみ `hash > 'void'` に変更する。
+**Architecture:** 入口はテーマ機構から独立した全画面固定オーバーレイ（`EyeGate.astro`）。目は canvas にブレイル文字格子（文字14×30px・ドット3×3px）でデバイスピクセル等倍描画し、`public/eye-gate-data.json`（再生データ）をステップ時刻駆動で再生する。新テーマ void は既存のテーマペイン機構（`data-theme` 切替）の5つ目として追加。既存のハッシュ切替・localStorage 保存は温存し、初期テーマ判定のみ `hash > 'void'` に変更する。
 
 **Tech Stack:** Astro 5 / TypeScript / vanilla DOM（ライブラリ追加なし）/ Canvas 2D + requestAnimationFrame
 
@@ -13,8 +13,8 @@
 ## Global Constraints
 
 - テストフレームワークは導入されていない。各タスクの検証は `npm run build` と dev サーバー（`npm run dev`、http://localhost:4321）で行う
-- アクセントカラーは CSS 変数 `--void-accent: #ff4d9e`。BaseLayout の `:root` で定義し、void テーマと EyeGate（enter ボタン hover）で共有する。瞳・グレーの色は動画実測値（`rgb(238,96,195)` / `rgb(76,76,76)`）のハードコードで、変数を参照しない
-- `public/eye-gate-data.json` のスキーマ・数値（ステップ数214等）は変更しない。再生成する場合は spec の抽出パイプラインに従う
+- アクセントカラーは CSS 変数 `--void-accent: #ff4d9e`。BaseLayout の `:root` で定義し、void テーマと EyeGate（enter ボタン hover）で共有する。瞳・グレーの色は固定値（`rgb(238,96,195)` / `rgb(76,76,76)`）のハードコードで、変数を参照しない
+- `public/eye-gate-data.json` のスキーマ・数値（ステップ数214等）は変更しない
 - `<title>` は「Vivibio - yoko's Profile」のまま変更しない（SEO ワードを title に入れない）
 - コミットメッセージは既存リポジトリの流儀 `type(scope): 日本語要約`。AI ツール名・モデル名の帰属表記（Co-Authored-By 等）は一切入れない
 
@@ -26,7 +26,7 @@
 - Create: `public/eye-gate-data.json`
 
 **Interfaces:**
-- Consumes: なし（元動画からの抽出パイプラインで生成済みの成果物。生成方法は spec「アートデータの作成」参照）
+- Consumes: なし（生成済みの成果物。内容は spec「アートデータ」参照）
 - Produces: EyeGate（Task 4）が `fetch('/eye-gate-data.json')` で読む JSON。スキーマ:
   - `nr` / `nc`: グリッド行数 103 / 列数 110
   - `master`: 全期間で点灯するグレーセル一覧 `"x,y;x,y;..."`（4093 セル）
@@ -61,7 +61,7 @@ Expected: `ok: 4093 bits, 40 blink entries`
 
 ```bash
 git add public/eye-gate-data.json
-git commit -m "feat(eye-gate): 元動画から実測抽出した再生データを追加"
+git commit -m "feat(eye-gate): 再生データを追加"
 ```
 
 ### Task 2: VoidTheme を作成しテーマ機構へ統合
@@ -480,7 +480,7 @@ git commit -m "refactor(theme): 初回テーマツアー(ThemeTutorial)を廃止
 - Consumes: `public/eye-gate-data.json`（Task 1）、CSS 変数 `--void-accent`（Task 2、enter ボタンの hover 色のみ）
 - Produces: 全画面オーバーレイ `#eye-gate`。enter で自身をフェードアウトして本体（void テーマ）を露出する。他タスクから参照される API はない
 
-実装はプレビュー v69（検証済み: グレー再生セルと元動画の照合で偽陽性ゼロ、間隙構造・色・瞬き同期・視線状態を機械照合済み）をそのまま移植する。挙動の意味は spec「EyeGate の設計」を参照。
+実装はプレビュー v69（検証済み: グレー再生セル・間隙構造・色・瞬き同期・視線状態）をそのまま移植する。挙動の意味は spec「EyeGate の設計」を参照。
 
 - [x] **Step 1: EyeGate コンポーネントを作成する**
 
@@ -542,10 +542,9 @@ git commit -m "refactor(theme): 初回テーマツアー(ThemeTutorial)を廃止
 </style>
 
 <script>
-  // Eye Gate: 元動画(https://x.com/mathdroid/status/2074130147935219713)から
-  // 実測抽出した再生データによる入口演出。
+  // Eye Gate: 再生データ(eye-gate-data.json)による入口演出。
   //  - 格子: ブレイル文字セル14x30px(2x4ドット、ドット3x3px)をデバイスピクセル等倍描画
-  //  - 周囲: ネイティブVFRステップ再生(表示時間は実測、100ms上限)
+  //  - 周囲: ネイティブVFRステップ再生(表示時間は100ms上限)
   //  - 瞳: 視線状態パターンのモーフ + カーソル追従 + 再生同期瞬き
   const gate = document.getElementById('eye-gate');
   const canvas = document.getElementById('eye-canvas');
@@ -582,7 +581,7 @@ git commit -m "refactor(theme): 初回テーマツアー(ThemeTutorial)を廃止
 
   function initEye(data) {
     const NR = data.nr, NC = data.nc;
-    // 実測格子(動画ネイティブ = dpr2相当): 文字セル14x30px, セル内 x{0,5.5} y{0,5.65,11.3,16.95}, ドット3px。
+    // 格子(dpr2相当): 文字セル14x30px, セル内 x{0,5.5} y{0,5.65,11.3,16.95}, ドット3px。
     // 見かけのサイズをモニターの dpr に依らず一定(CSSで文字セル7x15px)に保つため、
     // dpr に応じて整数スケールした格子で描画する。
     let CW = 14, CH = 30, SUBX = [0, 5], SUBY = [0, 6, 11, 17];
@@ -648,7 +647,7 @@ git commit -m "refactor(theme): 初回テーマツアー(ThemeTutorial)を廃止
     let xpx = (k) => bx(k);
     let ypx = (n) => by(n);
     function computeLayout() {
-      // dpr2 実測値を基準に、dpr に比例した整数格子を組む(常にドット単位でクリスプ)
+      // dpr2 の値を基準に、dpr に比例した整数格子を組む(常にドット単位でクリスプ)
       const sc = (window.devicePixelRatio || 1) / 2;
       CW = Math.max(4, Math.round(14 * sc));
       CH = Math.max(8, Math.round(30 * sc));
@@ -811,7 +810,7 @@ Expected: エラーなし
 
 ```bash
 git add src/components/EyeGate.astro src/pages/index.astro
-git commit -m "feat(eye-gate): 動画実測再生の入口画面を追加"
+git commit -m "feat(eye-gate): 目のアートを再生する入口画面を追加"
 ```
 
 ### Task 5: EyeGate 実機検証
