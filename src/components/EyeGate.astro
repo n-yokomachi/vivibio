@@ -59,10 +59,9 @@
 </style>
 
 <script>
-  // Eye Gate: 元動画(https://x.com/mathdroid/status/2074130147935219713)から
-  // 実測抽出した再生データによる入口演出。
+  // Eye Gate: 再生データ(eye-gate-data.json)による入口演出。
   //  - 格子: ブレイル文字セル14x30px(2x4ドット、ドット3x3px)をデバイスピクセル等倍描画
-  //  - 周囲: ネイティブVFRステップ再生(表示時間は実測、100ms上限)
+  //  - 周囲: ネイティブVFRステップ再生(表示時間は100ms上限)
   //  - 瞳: 視線状態パターンのモーフ + カーソル追従 + 再生同期瞬き
   const gate = document.getElementById('eye-gate');
   const canvas = document.getElementById('eye-canvas');
@@ -112,7 +111,7 @@
 
   function initEye(data) {
     const NR = data.nr, NC = data.nc;
-    // 実測格子(動画ネイティブ = dpr2相当): 文字セル14x30px, セル内 x{0,5.5} y{0,5.65,11.3,16.95}, ドット3px。
+    // 格子(dpr2相当): 文字セル14x30px, セル内 x{0,5.5} y{0,5.65,11.3,16.95}, ドット3px。
     // 見かけのサイズをモニターの dpr に依らず一定(CSSで文字セル7x15px)に保つため、
     // dpr に応じて整数スケールした格子で描画する。
     let CW = 14, CH = 30, SUBX = [0, 5], SUBY = [0, 6, 11, 17];
@@ -183,7 +182,7 @@
     let xpx = (k) => bx(k);
     let ypx = (n) => by(n);
     function computeLayout() {
-      // dpr2 実測値を基準に、dpr に比例した整数格子を組む(常にドット単位でクリスプ)
+      // dpr2 の値を基準に、dpr に比例した整数格子を組む(常にドット単位でクリスプ)
       const sc = (window.devicePixelRatio || 1) / 2;
       CW = Math.max(4, Math.round(14 * sc));
       CH = Math.max(8, Math.round(30 * sc));

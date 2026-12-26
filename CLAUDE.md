@@ -22,7 +22,7 @@
 | `src/components/VoidFx.astro` | void の背景のロケットと粒子 |
 | `src/scripts/fx/` | ロケット（`rocket.ts`）と星と粒子（`particle-field.ts`）。glitch・particle・void から使う |
 | `src/components/EyeGate.astro` | 入口画面。目のアスキーアートを canvas で再生し、enter で本体に入る |
-| `public/eye-gate-data.json` | EyeGate の再生データ。元動画から抽出したもので、手で編集しない |
+| `public/eye-gate-data.json` | EyeGate の再生データ。手で編集しない |
 | `public/card-designs.html`・`public/card-print.html` | NFCカードのデザイン |
 | `docs/superpowers/` | 設計書（specs）と実装計画（plans）。決めた時点のスナップショットで、現行の仕様はコード |
 
