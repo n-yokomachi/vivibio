@@ -12,6 +12,10 @@ const CATEGORY_ORDER = ['social', 'code', 'talks', 'creds', 'writing', 'design',
 const sortedLinks = LINKS.filter((l) => CATEGORY_ORDER.includes(l.category)).sort(
   (a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category)
 );
+const longestLabel = Math.max(...sortedLinks.map((l) => l.label.length));
+
+// 罫線は本文の幅（最大 680px で約77字）より長くし、はみ出しは .vd-rule の overflow で切る
+const ruleHeading = (name: string) => `-- ${name} `.padEnd(80, '-');
 ---
 
 <div class="void">
@@ -37,14 +41,14 @@ const sortedLinks = LINKS.filter((l) => CATEGORY_ORDER.includes(l.category)).sor
   </header>
 
   <section aria-label="links">
-    <h2 class="vd-rule">-- links --------------------------------</h2>
-    <ul class="vd-list">
+    <h2 class="vd-rule">{ruleHeading('links')}</h2>
+    <ul class="vd-list vd-links" style={`--rows: ${Math.ceil(sortedLinks.length / 2)}; --name-width: ${longestLabel}ch`}>
       {
         sortedLinks.map((l) => (
           <li>
             <a class="vd-row vd-lrow" href={l.url} target="_blank" rel="noopener noreferrer">
-              <span class="vd-cat">{l.category}</span>
               <span class="vd-label" data-swarm={l.swarmLabel ?? l.label}>{l.label}</span>
+              <span class="vd-cat">{l.category}</span>
             </a>
           </li>
         ))
@@ -53,7 +57,7 @@ const sortedLinks = LINKS.filter((l) => CATEGORY_ORDER.includes(l.category)).sor
   </section>
 
   <section aria-label="outputs">
-    <h2 class="vd-rule">-- outputs ------------------------------</h2>
+    <h2 class="vd-rule">{ruleHeading('outputs')}</h2>
     <ul class="vd-list">
       {
         OUTPUTS.map((o) => (
@@ -173,6 +177,14 @@ const sortedLinks = LINKS.filter((l) => CATEGORY_ORDER.includes(l.category)).sor
     margin: 0;
     padding: 0;
   }
+  /* リンクは2列にし、左の列を上から下まで並べてから右の列に続ける */
+  .vd-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows), auto);
+    grid-auto-flow: column;
+    column-gap: 32px;
+  }
   .vd-row {
     display: grid;
     grid-template-columns: 9ch 1fr;
@@ -191,20 +203,20 @@ const sortedLinks = LINKS.filter((l) => CATEGORY_ORDER.includes(l.category)).sor
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* リンク行の当たり判定は文字だけにする。行の空白は押せない */
+  /* リンク行は名前の左端からカテゴリの右端までの幅にして、行の全体を押せるようにする。
+     名前の列は一番長い名前の幅にして、カテゴリの左端を揃える */
   .vd-lrow {
-    pointer-events: none;
-  }
-  .vd-lrow > span {
-    justify-self: start;
-    max-width: 100%;
-    pointer-events: auto;
+    grid-template-columns: var(--name-width) auto;
+    width: fit-content;
   }
   .vd-row:hover,
   .vd-row:focus-visible,
   .vd-row:hover .vd-cat,
   .vd-row:focus-visible .vd-cat {
     color: var(--void-accent);
+  }
+  .vd-label {
+    white-space: nowrap;
   }
   .vd-status {
     margin-top: 48px;
@@ -282,8 +294,11 @@ const sortedLinks = LINKS.filter((l) => CATEGORY_ORDER.includes(l.category)).sor
     }
   }
   @media (max-width: 520px) {
+    .vd-links {
+      column-gap: 24px;
+    }
     .vd-lrow {
-      grid-template-columns: 1fr;
+      grid-template-columns: auto;
     }
     .vd-lrow .vd-cat {
       display: none;
