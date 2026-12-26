@@ -318,8 +318,8 @@ const ruleHeading = (name: string) => `-- ${name} `.padEnd(80, '-');
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #3adb76;
-    box-shadow: 0 0 6px rgba(58, 219, 118, 0.8);
+    background: var(--void-accent);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--void-accent) 80%, transparent);
   }
   .vd-bilingual {
     --mx: -999px;

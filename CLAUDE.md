@@ -32,7 +32,7 @@
 - 初期テーマは URL のハッシュ（`#glitch` など）があればそのテーマ、なければ void。localStorage への保存は続けているが初期判定には使わない
 - 配色は `<html data-scheme>`（`light` か `dark`）。保存した値がなければ OS の設定に従う。ライトがあるのは入口と void だけ
 - `<html data-gate>`（`open` か `closed`）で入口の開閉を公開している。右上の設定と void の背景演出はこれを見る
-- `<html data-art>`（`eye`・`campfire`・`jellyfish`）で入口に出しているアートを公開している。保存はせず、読み込むたびに3つから等確率で選ぶ。各アートの差し色は `BaseLayout.astro` の `--art-*` で配色ごとに定義する
+- `<html data-art>`（`eye`・`campfire`・`jellyfish`）で入口に出しているアートを公開している。保存はせず、読み込むたびに3つから等確率で選ぶ。各アートの差し色は `BaseLayout.astro` の `--art-*` で配色ごとに定義し、入口の帯と void の差し色 `--void-accent` が使う。粒子の色は `VoidFx.astro` の `FIELDS` にあるので、差し色を変えるときは両方をそろえる
 - void の名前の行と bio は英語と日本語の2枚のレイヤーで、カーソルの周りの円の中だけ日本語を見せる
 - EyeGate は毎回表示する。JS 無効時は noscript で非表示にし、`prefers-reduced-motion` では静止画にする
 - テーマを追加するときは、テーマのコンポーネント、`index.astro` のペイン、`ThemeSwitcher.astro` の `ALLOWED` とボタン、`BaseLayout.astro` の初期判定スクリプトの `allowed` 配列とペインの表示切り替えの CSS をそろえて変更する

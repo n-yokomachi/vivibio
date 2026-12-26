@@ -169,6 +169,13 @@ const websiteJsonLd = JSON.stringify({
         --art-campfire: #7d6200;
         --art-jellyfish: #0a66ad;
       }
+      /* 差し色は入口で選んだアートの色に合わせる（既定は目） */
+      :root[data-art='campfire'] {
+        --void-accent: var(--art-campfire);
+      }
+      :root[data-art='jellyfish'] {
+        --void-accent: var(--art-jellyfish);
+      }
       /* Fallback before data-theme attribute is set (no-JS / pre-script paint).
          The entry gate paints black first, so the fallback is dark. */
       body {
