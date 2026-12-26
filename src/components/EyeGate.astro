@@ -1,7 +1,24 @@
 <div class="gate" id="eye-gate" role="dialog" aria-modal="true" aria-label="entrance">
   <canvas id="eye-canvas" aria-hidden="true"></canvas>
+  <canvas id="gate-art-canvas" aria-hidden="true" hidden></canvas>
+  <div class="gate-arts" role="group" aria-label="artwork">
+    <button class="gate-art-btn" type="button" data-art="eye" style="--art-color: var(--art-eye)" aria-label="eye" aria-pressed="true"></button>
+    <button class="gate-art-btn" type="button" data-art="campfire" style="--art-color: var(--art-campfire)" aria-label="campfire" aria-pressed="false"></button>
+    <button class="gate-art-btn" type="button" data-art="jellyfish" style="--art-color: var(--art-jellyfish)" aria-label="jellyfish" aria-pressed="false"></button>
+  </div>
   <button class="gate-enter" id="gate-enter" type="button" aria-label="enter to yoko's portfolio">[ enter to yoko's portfolio ]</button>
 </div>
+<script is:inline>
+  // 最初に出すアートを等確率で選ぶ。目から切り替わって見えないよう、画面が描かれる前に決める
+  (function () {
+    var buttons = document.querySelectorAll('.gate-art-btn');
+    var art = buttons[Math.floor(Math.random() * buttons.length)].dataset.art;
+    document.documentElement.dataset.art = art;
+    document.getElementById('eye-canvas').hidden = art !== 'eye';
+    document.getElementById('gate-art-canvas').hidden = art === 'eye';
+    buttons.forEach(function (btn) { btn.setAttribute('aria-pressed', String(btn.dataset.art === art)); });
+  })();
+</script>
 <noscript><style>#eye-gate { display: none; }</style></noscript>
 
 <style>
@@ -24,11 +41,73 @@
   .gate.gone {
     display: none;
   }
-  #eye-canvas {
+  #eye-canvas,
+  #gate-art-canvas {
     display: block;
   }
+  #eye-canvas[hidden],
+  #gate-art-canvas[hidden] {
+    display: none;
+  }
+  /* 見た目の帯は高さ3px・間隔6px。押せる範囲はボタンの余白と ::after で広げる */
+  .gate-arts {
+    display: flex;
+    margin-top: 6px;
+  }
+  .gate-art-btn {
+    position: relative;
+    height: 36px;
+    padding: 0 3px;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+  .gate-art-btn::before {
+    content: '';
+    display: block;
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--art-color);
+    opacity: 0.35;
+    transition: width 0.25s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+  }
+  /* 選んでいない帯は、外側と選択中の帯の側へ広げて幅を24px以上にする。選択中の帯は押す必要がないので重なってよい */
+  .gate-art-btn[aria-pressed='false'] {
+    z-index: 1;
+  }
+  .gate-art-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .gate-art-btn[aria-pressed='true'] + .gate-art-btn::after {
+    left: -6px;
+  }
+  .gate-art-btn:has(+ [aria-pressed='true'])::after {
+    right: -6px;
+  }
+  .gate-art-btn:first-child::after {
+    left: -12px;
+  }
+  .gate-art-btn:last-child::after {
+    right: -12px;
+  }
+  .gate-art-btn:hover::before {
+    opacity: 0.7;
+  }
+  .gate-art-btn[aria-pressed='true']::before {
+    width: 34px;
+    opacity: 1;
+    box-shadow: 0 0 8px var(--art-color);
+  }
+  .gate-art-btn:focus-visible {
+    outline: 1px solid var(--art-color);
+    outline-offset: -1px;
+    border-radius: 4px;
+  }
   .gate-enter {
-    margin-top: 36px;
+    margin-top: 16px;
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-size: 15px;
     letter-spacing: 0.18em;
@@ -59,10 +138,15 @@
 </style>
 
 <script>
-  // Eye Gate: 再生データ(eye-gate-data.json)による入口演出。
+  // Eye Gate: 再生データ(eye-gate-data.json)による目の演出。
   //  - 格子: ブレイル文字セル14x30px(2x4ドット、ドット3x3px)をデバイスピクセル等倍描画
   //  - 周囲: ネイティブVFRステップ再生(表示時間は100ms上限)
   //  - 瞳: 視線状態パターンのモーフ + カーソル追従 + 再生同期瞬き
+  // 焚き火とクラゲは src/scripts/gate/ にある。選んだアートは <html data-art> で公開し、差し色もこれで決まる。
+  import { createCampfire } from '../scripts/gate/campfire';
+  import { createJellyfish } from '../scripts/gate/jellyfish';
+
+  const root = document.documentElement;
   const gate = document.getElementById('eye-gate');
   const canvas = document.getElementById('eye-canvas');
   const enterBtn = document.getElementById('gate-enter');
@@ -75,11 +159,50 @@
   let rafId = 0;
   let resumeEye = null;   // initEye 完了後に rAF 再開関数が入る
 
+  const artCanvas = document.getElementById('gate-art-canvas');
+  const artButtons = document.querySelectorAll('.gate-art-btn');
+  const createArt = { campfire: createCampfire, jellyfish: createJellyfish };
+  const arts = {};   // 初めて選ばれたときに作る
+  let art = root.dataset.art;   // 最初の値は上のインラインスクリプトがランダムに決める
+
+  // 目のアートの見かけの大きさ（400px 四方）と画面への収め方に合わせる
+  function resizeArt() {
+    const size = Math.min(400, window.innerWidth * 0.96, window.innerHeight * 0.88);
+    artCanvas.style.width = `${size}px`;
+    artCanvas.style.height = `${size}px`;
+  }
+  window.addEventListener('resize', resizeArt);
+  resizeArt();
+
+  function stopArt() {
+    cancelAnimationFrame(rafId);
+    arts[art]?.stop();
+  }
+  function startArt() {
+    if (art === 'eye') {
+      if (resumeEye) resumeEye();
+      return;
+    }
+    arts[art] ??= createArt[art](artCanvas, reduced);
+    arts[art].start();
+  }
+  function selectArt(next) {
+    if (next === art || left) return;
+    stopArt();
+    art = next;
+    root.dataset.art = art;
+    canvas.hidden = art !== 'eye';
+    artCanvas.hidden = art === 'eye';
+    artButtons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.art === art)));
+    startArt();
+  }
+  artButtons.forEach((btn) => btn.addEventListener('click', () => selectArt(btn.dataset.art)));
+
   function leave() {
     if (left) return;
     left = true;
     document.documentElement.dataset.gate = 'closed';
-    cancelAnimationFrame(rafId);
+    stopArt();
     document.body.style.overflow = prevOverflow;
     if (reduced) {
       gate.classList.add('gone');
@@ -90,6 +213,8 @@
   }
   enterBtn.addEventListener('click', leave);
   document.addEventListener('keydown', (e) => {
+    // アートの切り替えボタンの上では、Enter はそのボタンを押す操作にする
+    if (e.target instanceof Element && e.target.closest('.gate-art-btn')) return;
     if (e.key === 'Enter' && !left) leave();
   });
 
@@ -101,8 +226,10 @@
     document.body.style.overflow = 'hidden';
     gate.classList.remove('gone');
     gate.classList.remove('leaving');
-    if (resumeEye) resumeEye();
+    startArt();
   };
+
+  if (art !== 'eye') startArt();
 
   fetch('/eye-gate-data.json')
     .then((res) => res.json())
@@ -285,7 +412,7 @@
     }
 
     function draw(now) {
-      if (left) return;
+      if (left || art !== 'eye') return;
       const loopT = (now - t0) % LOOP_MS;
       let target = 0;
       while (target < NF - 1 && stepEnd[target] <= loopT) target++;
@@ -311,10 +438,10 @@
 
     resizeCanvas();
     if (reduced) {
-      const r = canvas.getBoundingClientRect();
-      cx = (r.left + r.right) / 2 / window.innerWidth;
-      cy = (r.top + r.bottom) / 2 / window.innerHeight;
       const drawStatic = () => {
+        const r = canvas.getBoundingClientRect();
+        cx = (r.left + r.right) / 2 / window.innerWidth;
+        cy = (r.top + r.bottom) / 2 / window.innerHeight;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         drawPupil(0);
         drawGray();

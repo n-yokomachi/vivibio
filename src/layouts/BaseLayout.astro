@@ -153,7 +153,10 @@ const websiteJsonLd = JSON.stringify({
         --vd-strong: #eee;
         --vd-creds: #c2c2c2;
         --vd-muted: #777;
-        --void-accent: #ff4d9e;
+        --art-eye: #ff4d9e;
+        --art-campfire: #f0cf60;
+        --art-jellyfish: #40b3ff;
+        --void-accent: var(--art-eye);
       }
       :root[data-scheme='light'] {
         --vd-bg: #ebe5d8;
@@ -162,7 +165,9 @@ const websiteJsonLd = JSON.stringify({
         --vd-strong: #111;
         --vd-creds: #444;
         --vd-muted: #7d7568;
-        --void-accent: #e0168a;
+        --art-eye: #e0168a;
+        --art-campfire: #7d6200;
+        --art-jellyfish: #0a66ad;
       }
       /* Fallback before data-theme attribute is set (no-JS / pre-script paint).
          The entry gate paints black first, so the fallback is dark. */
