@@ -13,6 +13,13 @@ const {
   description = 'Portfolio of Naoki Yokomachi (横町直樹・よこまち / yoko / _cityside / yokomachi), Software Engineer / AI Engineer based in Tokyo, Japan. AWS Community Builders (AI Engineering).',
 } = Astro.props;
 
+const OG_IMAGE = {
+  url: new URL('/ogp.png', SITE_URL).href,
+  width: '1200',
+  height: '630',
+  alt: 'yoko / Naoki Yokomachi above a thin line with pixel icons of an eye, a flame and a jellyfish on a black background',
+};
+
 // SEO: schema.org Person（検索エンジン向けの不可視データ。
 // 横町直樹 / よこまち / yoko / yokomachi / _cityside など想定される表記ゆれをここで網羅する）
 const SAME_AS_IDS = ['github', 'x', 'huggingface', 'zenn', 'qiita', 'devto', 'speakerdeck', 'linkedin', 'note'];
@@ -85,10 +92,14 @@ const websiteJsonLd = JSON.stringify({
     <meta property="og:type" content="profile" />
     <meta property="og:url" content={SITE_URL} />
     <meta property="og:site_name" content="Naoki Yokomachi" />
-    <meta property="og:image" content={PROFILE.avatarUrl} />
+    <meta property="og:image" content={OG_IMAGE.url} />
+    <meta property="og:image:width" content={OG_IMAGE.width} />
+    <meta property="og:image:height" content={OG_IMAGE.height} />
+    <meta property="og:image:alt" content={OG_IMAGE.alt} />
     <meta property="og:locale" content="ja_JP" />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@_cityside" />
+    <meta name="twitter:image:alt" content={OG_IMAGE.alt} />
     <script type="application/ld+json" set:html={personJsonLd} />
     <script type="application/ld+json" set:html={websiteJsonLd} />
 
